@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ads-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ads
+      POSTGRES_USER: ads
+      POSTGRES_PASSWORD: ads
+    ports:
+      - "5433:5432"
+    volumes:
+      - ads_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ads -d ads"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ads_postgres_data:
