@@ -28,4 +28,13 @@ public interface CommentService {
     long countByAdId(Integer adId);
 
     void deleteByAdId(Integer adId);
+
+    Comments getCommentsByAdId(Integer adId);
+
+    Comment addComment(String email, Integer adId, CreateOrUpdateComment createOrUpdateComment);
+
+    Comment updateComment(String email, Integer adId, Integer commentId,
+                          CreateOrUpdateComment createOrUpdateComment);
+
+    void deleteComment(String email, Integer adId, Integer commentId);
 }

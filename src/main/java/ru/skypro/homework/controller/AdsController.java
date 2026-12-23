@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ import ru.skypro.homework.dto.Ad;
 import ru.skypro.homework.dto.Ads;
 import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
+import ru.skypro.homework.service.AdService;
 
 @Slf4j
 @CrossOrigin(value = "http://localhost:3000")
@@ -26,41 +28,51 @@ import ru.skypro.homework.dto.ExtendedAd;
 @RequiredArgsConstructor
 public class AdsController {
 
+    private final AdService adService;
+
     @GetMapping("/ads")
     public ResponseEntity<Ads> getAllAds() {
-        return ResponseEntity.ok(new Ads());
+        return ResponseEntity.ok(adService.getAllAds());
     }
 
     @PostMapping(value = "/ads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Ad> addAd(@RequestPart("properties") CreateOrUpdateAd properties,
-                                    @RequestPart("image") MultipartFile image) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(new Ad());
+                                    @RequestPart("image") MultipartFile image,
+                                    Authentication authentication) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(adService.addAd(authentication.getName(), properties, image));
     }
 
     @GetMapping("/ads/me")
-    public ResponseEntity<Ads> getAdsMe() {
-        return ResponseEntity.ok(new Ads());
+    public ResponseEntity<Ads> getAdsMe(Authentication authentication) {
+        return ResponseEntity.ok(adService.getAdsByAuthor(authentication.getName()));
     }
 
     @GetMapping("/ads/{id}")
     public ResponseEntity<ExtendedAd> getAd(@PathVariable Integer id) {
-        return ResponseEntity.ok(new ExtendedAd());
+        return ResponseEntity.ok(adService.getAdById(id));
     }
 
     @DeleteMapping("/ads/{id}")
-    public ResponseEntity<Void> removeAd(@PathVariable Integer id) {
+    public ResponseEntity<Void> removeAd(@PathVariable Integer id,
+                                         Authentication authentication) {
+        adService.removeAd(authentication.getName(), id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/ads/{id}")
     public ResponseEntity<Ad> updateAd(@PathVariable Integer id,
-                                       @RequestBody CreateOrUpdateAd updateAd) {
-        return ResponseEntity.ok(new Ad());
+                                       @RequestBody CreateOrUpdateAd updateAd,
+                                       Authentication authentication) {
+        return ResponseEntity.ok(adService.updateAd(authentication.getName(), id, updateAd));
     }
 
     @PatchMapping(value = "/ads/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<byte[]> updateImage(@PathVariable Integer id,
-                                              @RequestPart("image") MultipartFile image) {
-        return ResponseEntity.ok(new byte[0]);
+                                              @RequestPart("image") MultipartFile image,
+                                              Authentication authentication) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(adService.updateAdImage(authentication.getName(), id, image));
     }
 }
